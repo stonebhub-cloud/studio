@@ -133,11 +133,22 @@ export default function Dashboard({ projectId, onDisconnect }: DashboardProps) {
         const rawData = snapshot.val();
         if (rawData) {
           const processedData = Object.keys(rawData)
-            .map((key) => ({
-              id: key,
-              ...rawData[key],
-              datetime: format(new Date(rawData[key].timestamp), "MMM d, h:mm a"),
-            }))
+            .map((key) => {
+              const record = rawData[key];
+              const timestamp = record.timestamp;
+
+              if (typeof timestamp !== 'number' || isNaN(timestamp)) {
+                console.warn('Skipping invalid record:', record);
+                return null;
+              }
+              
+              return {
+                id: key,
+                ...record,
+                datetime: format(new Date(timestamp), "MMM d, h:mm a"),
+              }
+            })
+            .filter((item): item is SensorData => item !== null)
             .sort((a, b) => b.timestamp - a.timestamp);
           setData(processedData);
         } else {
