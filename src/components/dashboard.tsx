@@ -54,12 +54,28 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Logo } from "@/components/icons";
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 
 type DashboardProps = {
   projectId: string;
   onDisconnect?: () => void;
 };
+
+const chartConfig = {
+  temperature: {
+    label: "Temperature",
+    color: "hsl(var(--chart-1))",
+  },
+  humidity: {
+    label: "Humidity",
+    color: "hsl(var(--chart-2))",
+  },
+  soil_moisture_percent: {
+      label: "Soil Moisture",
+      color: "hsl(var(--chart-3))",
+  },
+} satisfies ChartConfig;
+
 
 const StatCard = ({ title, value, icon: Icon, unit }: { title: string, value: string | number, icon: React.ElementType, unit: string }) => (
   <Card className="rounded-2xl shadow-lg hover:shadow-primary/20 transition-shadow duration-300">
@@ -74,45 +90,45 @@ const StatCard = ({ title, value, icon: Icon, unit }: { title: string, value: st
   </Card>
 );
 
-const DataChart = ({ data, dataKey, label, color }: { data: any[], dataKey: string, label: string, color: string }) => (
-  <Card className="rounded-2xl shadow-lg col-span-1 lg:col-span-1">
-    <CardHeader>
-      <CardTitle>{label}</CardTitle>
-    </CardHeader>
-    <CardContent className="h-[250px] w-full p-0">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-          <defs>
-            <linearGradient id={`color-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={color} stopOpacity={0.8}/>
-              <stop offset="95%" stopColor={color} stopOpacity={0}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" />
-          <XAxis 
-            dataKey="datetime" 
-            stroke="hsl(var(--muted-foreground))"
-            fontSize={12}
-            tickLine={false}
-            axisLine={false}
-          />
-          <YAxis 
-            stroke="hsl(var(--muted-foreground))"
-            fontSize={12}
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={(value) => `${value}`}
-          />
-          <RechartsTooltip
-            cursor={{ fill: 'hsla(var(--muted), 0.5)' }}
-            content={<ChartTooltipContent />}
+const DataChart = ({ data, dataKey, label, color }: { data: any[], dataKey: keyof typeof chartConfig, label: string, color: string }) => (
+    <Card className="rounded-2xl shadow-lg col-span-1 lg:col-span-1">
+      <CardHeader>
+        <CardTitle>{label}</CardTitle>
+      </CardHeader>
+      <CardContent className="h-[250px] w-full p-0">
+        <ChartContainer config={chartConfig} className="h-full w-full">
+            <AreaChart data={data} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+            <defs>
+                <linearGradient id={`color-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={color} stopOpacity={0.8}/>
+                <stop offset="95%" stopColor={color} stopOpacity={0}/>
+                </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" />
+            <XAxis 
+                dataKey="datetime" 
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
             />
-          <Area type="monotone" dataKey={dataKey} stroke={color} fillOpacity={1} fill={`url(#color-${dataKey})`} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </CardContent>
-  </Card>
-);
+            <YAxis 
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(value) => `${value}`}
+            />
+            <RechartsTooltip
+                cursor={{ fill: 'hsla(var(--muted), 0.5)' }}
+                content={<ChartTooltipContent />}
+                />
+            <Area type="monotone" dataKey={dataKey} stroke={color} fillOpacity={1} fill={`url(#color-${dataKey})`} />
+            </AreaChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  );
 
 export default function Dashboard({ projectId, onDisconnect }: DashboardProps) {
   const [data, setData] = useState<SensorData[]>([]);
