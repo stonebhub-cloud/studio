@@ -58,7 +58,7 @@ import { ChartTooltipContent } from '@/components/ui/chart';
 
 type DashboardProps = {
   projectId: string;
-  onDisconnect: () => void;
+  onDisconnect?: () => void;
 };
 
 const StatCard = ({ title, value, icon: Icon, unit }: { title: string, value: string | number, icon: React.ElementType, unit: string }) => (
@@ -209,10 +209,12 @@ export default function Dashboard({ projectId, onDisconnect }: DashboardProps) {
             </CardHeader>
             <CardContent className="text-center space-y-4">
                 <p className="text-destructive-foreground/80">{error}</p>
-                <Button onClick={onDisconnect} variant="destructive">
-                    <LogOut className="mr-2 h-4 w-4"/>
-                    Disconnect and Try Again
-                </Button>
+                {onDisconnect && (
+                  <Button onClick={onDisconnect} variant="destructive">
+                      <LogOut className="mr-2 h-4 w-4"/>
+                      Disconnect and Try Again
+                  </Button>
+                )}
             </CardContent>
         </Card>
       </div>
@@ -283,9 +285,11 @@ export default function Dashboard({ projectId, onDisconnect }: DashboardProps) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button variant="ghost" size="icon" onClick={onDisconnect} aria-label="Disconnect">
-            <LogOut className="h-4 w-4" />
-          </Button>
+          {onDisconnect && (
+            <Button variant="ghost" size="icon" onClick={onDisconnect} aria-label="Disconnect">
+              <LogOut className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
